@@ -68,7 +68,7 @@ echo.
 echo [1/5] Creating local release package in dist\ ...
 if not exist dist mkdir dist
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$files = @('index.html','README.md','SECURITY.md','robots.txt','sitemap.xml','upload.bat','VERSION','LICENSE') | Where-Object { Test-Path $_ };" ^
+  "$files = @('index.html','ping.html','README.md','SECURITY.md','robots.txt','sitemap.xml','upload.bat','VERSION','LICENSE') | Where-Object { Test-Path $_ };" ^
   "$dest = 'dist\MikroTik-Netwatch-script-v%BASE_VER%.zip';" ^
   "if (Test-Path $dest) { Remove-Item $dest -Force };" ^
   "Compress-Archive -Path $files -DestinationPath $dest -Force;" ^

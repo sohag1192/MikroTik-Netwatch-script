@@ -50,7 +50,7 @@ jobs:
         run: |
           PKG_DIR="dist/${{ steps.meta.outputs.pkg_name }}"
           mkdir -p "${PKG_DIR}"
-          cp index.html README.md SECURITY.md robots.txt sitemap.xml upload.bat "${PKG_DIR}/"
+          cp index.html ping.html README.md SECURITY.md robots.txt sitemap.xml upload.bat "${PKG_DIR}/"
           [ -f VERSION ] && cp VERSION "${PKG_DIR}/"
           [ -f LICENSE ] && cp LICENSE "${PKG_DIR}/"
 

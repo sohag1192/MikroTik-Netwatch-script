@@ -607,6 +607,7 @@
                 </div>
             </div>
             <div class="topbar-actions">
+                <a class="btn-ghost" href="ping.html">📊 Pro Ping Monitor</a>
                 <button type="button" class="btn-ghost" onclick="loadExample()">✨ Load Example</button>
                 <button type="button" class="btn-ghost" onclick="resetForm()">↺ Reset</button>
                 <a class="btn-ghost" href="https://github.com/sohag1192/MikroTik-Netwatch-script" target="_blank" rel="noopener noreferrer">⭐ GitHub</a>
@@ -654,7 +655,12 @@
                         <input type="number" id="linkMeter" placeholder="e.g. 1500" min="0" oninput="handleInputChange()">
                     </div>
 
-                    <div class="form-group full-width">
+                    <div class="form-group">
+                        <label for="companyName">Company / ISP Name</label>
+                        <input type="text" id="companyName" value="COMPANY X" placeholder="e.g. COMPANY X" oninput="saveCompanyConfig(); handleInputChange()">
+                    </div>
+
+                    <div class="form-group">
                         <label>SMS Format Version</label>
                         <div class="segmented" role="group" aria-label="SMS Format Version" style="width:100%;justify-content:space-between;">
                             <button type="button" id="smsV2Btn" class="active" style="flex:1;" onclick="setSmsVersion('v2')">Modern v2</button>
@@ -778,6 +784,7 @@
     <script>
         const DEFAULT_BOT_ID = '719600063280:AAFhAgYxnKcOl7_yW7a0IfYBifwqZDdTkQRI';
         const DEFAULT_CHAT_ID = '-1002700089369209';
+        const DEFAULT_COMPANY = 'COMPANY X';
 
         let routerOsVersion = 'v7';
         let smsVersion = 'v2';
@@ -785,18 +792,26 @@
         let outputTab = 'full';
         let generatedParts = { full: '', up: '', down: '' };
 
-        // Restore saved Telegram config on load
+        // Restore saved Telegram & Company config on load
         (function init() {
             try {
                 const savedBot = localStorage.getItem('mikrotik_nw_bot_id');
                 const savedChat = localStorage.getItem('mikrotik_nw_chat_id');
+                const savedCompany = localStorage.getItem('mikrotik_nw_company');
                 if (savedBot) document.getElementById('botId').value = savedBot;
                 if (savedChat) document.getElementById('chatId').value = savedChat;
+                if (savedCompany) document.getElementById('companyName').value = savedCompany;
             } catch (_) {
                 // Ignore storage access errors in private mode
             }
             updatePreview();
         })();
+
+        function saveCompanyConfig() {
+            try {
+                localStorage.setItem('mikrotik_nw_company', document.getElementById('companyName').value.trim());
+            } catch (_) {}
+        }
 
         function setSmsVersion(ver) {
             smsVersion = ver;
@@ -864,6 +879,7 @@
             const ip = document.getElementById('ipAddress').value.trim() || '192.168.13.46';
             const benName = document.getElementById('benName').value.trim() || 'ঢাকা টু গাজীপুর অফিস';
             const linkMeter = document.getElementById('linkMeter').value.trim();
+            const company = document.getElementById('companyName').value.trim() || DEFAULT_COMPANY;
 
             const now = new Date();
             const curTime = now.toTimeString().split(' ')[0];
@@ -876,13 +892,13 @@
 
             if (smsVersion === 'v2') {
                 const line = '━━━━━━━━━━━━━━━━━━';
-                const meterBlock = linkMeter ? `\n\n📏 লিংকের দূরত্ব: ${toBengaliDigits(linkMeter)} মিটার` : '';
+                const meterLineV2 = linkMeter ? `\n📏 দূরত্ব: ${toBengaliDigits(linkMeter)} মিটার` : '';
                 if (previewState === 'up') {
                     document.getElementById('tgPreviewText').textContent =
-                        `🟢 লিংক চালু হয়েছে\n\n${line}\n\n📡 হোস্ট আইপি: ${ip}\n🌐 লিংকের নাম: ${benName}\n\n🟢 বর্তমান অবস্থা: লিংক সচল\n\n🕒 চালু হওয়ার সময়: ${curTime}\n📅 তারিখ: ${curDateFormatted}${meterBlock}\n\n✅ নেটওয়ার্ক সংযোগ স্বাভাবিক হয়েছে।\n📶 হোস্ট থেকে সাড়া পাওয়া যাচ্ছে।\n\n${line}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`;
+                        `🟢 ${company} – লিংক সচল হয়েছে\n${line}\n\n📡 হোস্ট আইপি: ${ip}\n🌐 লিংকের নাম: ${benName}${meterLineV2}\n\n✅ বর্তমান অবস্থা: লিংক আপ\n🕒 চালু হওয়ার সময়: ${curTime}\n📅 তারিখ: ${curDateFormatted}\n\n📶 সংযোগের বিবরণ:\nনেটওয়ার্ক সংযোগ স্বাভাবিক হয়েছে এবং\nহোস্ট থেকে নিয়মিত সাড়া পাওয়া যাচ্ছে।\n\n${line}\n🌐 ${company}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`;
                 } else {
                     document.getElementById('tgPreviewText').textContent =
-                        `🔴 জরুরি লিংক ডাউন অ্যালার্ট\n\n${line}\n\n📡 হোস্ট আইপি: ${ip}\n🌐 লিংকের নাম: ${benName}\n\n🔴 বর্তমান অবস্থা: লিংক বন্ধ\n\n🕒 বন্ধ হওয়ার সময়: ${curTime}\n📅 তারিখ: ${curDateFormatted}${meterBlock}\n\n⚠️ সমস্যার বিবরণ:\nনেটওয়ার্ক থেকে কোনো সাড়া পাওয়া যাচ্ছে না।\n\n📌 পর্যবেক্ষণ:\nনির্ধারিত সময়ে হোস্টের সাড়া না পাওয়ায়\nলিংক ডাউন হিসেবে শনাক্ত হয়েছে।\n\n${line}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`;
+                        `🔴 ${company} – জরুরি লিংক ডাউন অ্যালার্ট\n${line}\n\n📡 হোস্ট আইপি: ${ip}\n🌐 লিংকের নাম: ${benName}${meterLineV2}\n\n❌ বর্তমান অবস্থা: লিংক ডাউন\n🕒 ডাউন হওয়ার সময়: ${curTime}\n📅 তারিখ: ${curDateFormatted}\n\n📌 পর্যবেক্ষণ ও দ্রষ্টব্য:\n১ থেকে ৫ মিনিট হোস্ট থেকে কোনো সাড়া না পাওয়ায়\nলিংকটি ডাউন হিসেবে শনাক্ত হয়েছে।\n\n${line}\n🌐 ${company}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`;
                 }
                 return;
             }
@@ -957,6 +973,7 @@
             const botId = document.getElementById('botId').value.trim();
             const chatId = document.getElementById('chatId').value.trim();
             const linkMeter = document.getElementById('linkMeter').value.trim();
+            const company = document.getElementById('companyName').value.trim() || DEFAULT_COMPANY;
             const interval = document.getElementById('intervalVal').value.trim() || '1m';
             const timeout = document.getElementById('timeoutVal').value.trim() || '1s';
             const startupDelay = document.getElementById('startupDelayVal').value.trim() || '1m';
@@ -967,27 +984,27 @@
             if (smsVersion === 'v2') {
                 const sep = '━━━━━━━━━━━━━━━━━━';
                 const meterV2 = linkMeter
-                    ? encodeURIComponent(`\n\n📏 লিংকের দূরত্ব: ${toBengaliDigits(linkMeter)} মিটার`)
+                    ? encodeURIComponent(`\n📏 দূরত্ব: ${toBengaliDigits(linkMeter)} মিটার`)
                     : '';
 
-                hostStatusUp = encodeURIComponent(`🟢 লিংক চালু হয়েছে`);
-                hostStatusDown = encodeURIComponent(`🔴 জরুরি লিংক ডাউন অ্যালার্ট`);
+                hostStatusUp = encodeURIComponent(`🟢 ${company} – লিংক সচল হয়েছে`);
+                hostStatusDown = encodeURIComponent(`🔴 ${company} – জরুরি লিংক ডাউন অ্যালার্ট`);
 
                 msgUp =
                     '$HostStatus' +
-                    encodeURIComponent(`\n\n${sep}\n\n📡 হোস্ট আইপি: `) + '$NetHost' +
-                    encodeURIComponent(`\n🌐 লিংকের নাম: ${benName}\n\n🟢 বর্তমান অবস্থা: লিংক সচল\n\n🕒 চালু হওয়ার সময়: `) + '$CurTime' +
+                    encodeURIComponent(`\n${sep}\n\n📡 হোস্ট আইপি: `) + '$NetHost' +
+                    encodeURIComponent(`\n🌐 লিংকের নাম: ${benName}`) + meterV2 +
+                    encodeURIComponent(`\n\n✅ বর্তমান অবস্থা: লিংক আপ\n🕒 চালু হওয়ার সময়: `) + '$CurTime' +
                     encodeURIComponent(`\n📅 তারিখ: `) + '$CurDate' +
-                    meterV2 +
-                    encodeURIComponent(`\n\n✅ নেটওয়ার্ক সংযোগ স্বাভাবিক হয়েছে।\n📶 হোস্ট থেকে সাড়া পাওয়া যাচ্ছে।\n\n${sep}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`);
+                    encodeURIComponent(`\n\n📶 সংযোগের বিবরণ:\nনেটওয়ার্ক সংযোগ স্বাভাবিক হয়েছে এবং\nহোস্ট থেকে নিয়মিত সাড়া পাওয়া যাচ্ছে।\n\n${sep}\n🌐 ${company}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`);
 
                 msgDown =
                     '$HostStatus' +
-                    encodeURIComponent(`\n\n${sep}\n\n📡 হোস্ট আইপি: `) + '$NetHost' +
-                    encodeURIComponent(`\n🌐 লিংকের নাম: ${benName}\n\n🔴 বর্তমান অবস্থা: লিংক বন্ধ\n\n🕒 বন্ধ হওয়ার সময়: `) + '$CurTime' +
+                    encodeURIComponent(`\n${sep}\n\n📡 হোস্ট আইপি: `) + '$NetHost' +
+                    encodeURIComponent(`\n🌐 লিংকের নাম: ${benName}`) + meterV2 +
+                    encodeURIComponent(`\n\n❌ বর্তমান অবস্থা: লিংক ডাউন\n🕒 ডাউন হওয়ার সময়: `) + '$CurTime' +
                     encodeURIComponent(`\n📅 তারিখ: `) + '$CurDate' +
-                    meterV2 +
-                    encodeURIComponent(`\n\n⚠️ সমস্যার বিবরণ:\nনেটওয়ার্ক থেকে কোনো সাড়া পাওয়া যাচ্ছে না।\n\n📌 পর্যবেক্ষণ:\nনির্ধারিত সময়ে হোস্টের সাড়া না পাওয়ায়\nলিংক ডাউন হিসেবে শনাক্ত হয়েছে।\n\n${sep}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`);
+                    encodeURIComponent(`\n\n📌 পর্যবেক্ষণ ও দ্রষ্টব্য:\n১ থেকে ৫ মিনিট হোস্ট থেকে কোনো সাড়া না পাওয়ায়\nলিংকটি ডাউন হিসেবে শনাক্ত হয়েছে।\n\n${sep}\n🌐 ${company}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`);
             } else {
                 const meterSuffix = linkMeter
                     ? '%0A%F0%9F%93%8F%20' + encodeURIComponent('লিঙ্ক দূরত্ব:') + '%20' + encodeURIComponent(linkMeter) + '%20' + encodeURIComponent('মিটার')
@@ -1037,6 +1054,7 @@
             document.getElementById('engName').value = '';
             document.getElementById('benName').value = '';
             document.getElementById('linkMeter').value = '';
+            document.getElementById('companyName').value = DEFAULT_COMPANY;
             document.getElementById('intervalVal').value = '1m';
             document.getElementById('timeoutVal').value = '1s';
             document.getElementById('startupDelayVal').value = '1m';

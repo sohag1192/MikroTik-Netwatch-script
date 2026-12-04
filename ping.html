@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikroTik Netwatch Pro Ping &amp; Uptime Script Generator | RouterOS v7</title>
+    <meta name="description" content="Advanced MikroTik RouterOS v7 Netwatch Telegram script generator with Ping Latency, Packet Loss, Downtime, Uptime, Recovery Time, Last Down Time, and Alert Counter.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#070b14">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 36h8l5-14 7 22 5-12h7' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #070b14;
+            --bg-surface: rgba(15, 23, 42, 0.75);
+            --bg-input: rgba(8, 13, 26, 0.8);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-focus: rgba(16, 185, 129, 0.6);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.18), transparent),
+                radial-gradient(ellipse 65% 45% at 90% 10%, rgba(37, 99, 235, 0.2), transparent);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1.25rem 3rem;
+        }
+        .page-shell { max-width: 1140px; margin: 0 auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+        .brand { display: flex; align-items: center; gap: 0.9rem; }
+        .brand-icon {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, #10b981, #2563eb);
+            display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem;
+            box-shadow: 0 10px 25px -6px rgba(16, 185, 129, 0.45);
+        }
+        .brand-title-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+        h1 {
+            font-size: 1.45rem; font-weight: 800; letter-spacing: -0.025em;
+            background: linear-gradient(90deg, #f8fafc 0%, #34d399 55%, #38bdf8 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .badge-pro {
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+            padding: 0.18rem 0.55rem; border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .brand-subtitle { font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.15rem; }
+        .topbar-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem;
+            border-radius: 8px; border: 1px solid var(--border-subtle); background: rgba(15, 23, 42, 0.65);
+            color: var(--text-secondary); font-size: 0.8rem; font-weight: 500; font-family: inherit;
+            cursor: pointer; text-decoration: none; transition: all 0.18s ease;
+        }
+        .btn-ghost:hover { border-color: rgba(52, 211, 153, 0.4); color: #fff; }
+        .workspace { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.5rem; align-items: start; }
+        .card {
+            background: var(--bg-surface); backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle); border-radius: 20px; padding: 1.75rem;
+            box-shadow: 0 24px 48px -18px rgba(0,0,0,0.55);
+        }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .section-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        label { font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+        input {
+            width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle);
+            padding: 0.7rem 0.9rem; border-radius: 10px; color: var(--text-primary); font-size: 0.9rem; font-family: inherit; outline: none;
+        }
+        input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12); }
+        .divider { height: 1px; background: var(--border-subtle); margin: 1.35rem 0; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-size: 0.78rem; color: var(--text-secondary); }
+        .metric-pill {
+            background: rgba(8, 13, 26, 0.65); border: 1px solid var(--border-subtle);
+            padding: 0.45rem 0.65rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem;
+        }
+        .btn-generate {
+            width: 100%; margin-top: 1.35rem; padding: 0.85rem 1.25rem; border: none; border-radius: 11px;
+            background: linear-gradient(135deg, #10b981, #2563eb); color: #fff;
+            font-size: 0.92rem; font-weight: 600; font-family: inherit; cursor: pointer;
+            box-shadow: 0 8px 22px -6px rgba(16, 185, 129, 0.5);
+        }
+        .right-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+        .segmented { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 3px; gap: 3px; }
+        .segmented button {
+            border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+            font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer;
+        }
+        .segmented button.active { background: linear-gradient(135deg, #10b981, #2563eb); color: #fff; }
+        .tg-preview-box { background: rgba(8, 14, 28, 0.95); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1rem; }
+        .tg-bubble {
+            background: #17212b; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px 12px 12px 4px;
+            padding: 0.9rem 1rem; font-size: 0.83rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+        }
+        .output-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+        .btn-tool {
+            background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border-subtle); color: #cbd5e1;
+            padding: 0.42rem 0.8rem; border-radius: 8px; cursor: pointer; font-size: 0.76rem; font-weight: 500; font-family: inherit;
+        }
+        .btn-tool:disabled { opacity: 0.45; cursor: not-allowed; }
+        textarea {
+            width: 100%; height: 270px; background: rgba(6, 10, 22, 0.92); border: 1px solid var(--border-subtle);
+            padding: 1rem; border-radius: 12px; color: #4ade80; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; line-height: 1.6; resize: vertical; outline: none;
+        }
+        @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+        @media (max-width: 580px) { .form-grid, .form-grid-3, .metrics-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">📊</div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1>Pro Ping &amp; Uptime Netwatch</h1>
+                        <span class="badge-pro">RouterOS v7</span>
+                    </div>
+                    <p class="brand-subtitle">Includes Latency, Packet Loss, Uptime, Downtime, Recovery Time, Last Down &amp; Alert #</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn-ghost" href="index.html">← Standard Generator</a>
+                <button type="button" class="btn-ghost" onclick="loadExample()">✨ Load Example</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="card">
+                <div class="section-header">
+                    <span class="section-label">Host &amp; Telegram Configuration</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="ipAddress">Host IP / Domain</label>
+                        <input type="text" id="ipAddress" placeholder="192.168.13.46" oninput="updatePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="engName">Comment / English Name</label>
+                        <input type="text" id="engName" placeholder="e.g. DHAKA TO GAZIPUR LINK" oninput="updatePreview()">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="benName">Bengali Link Name</label>
+                        <input type="text" id="benName" placeholder="যেমন: ঢাকা টু গাজীপুর অফিস" oninput="updatePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkMeter">Link Distance (Meter, Optional)</label>
+                        <input type="number" id="linkMeter" placeholder="1500" min="0" oninput="updatePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="intervalVal">Check Interval</label>
+                        <input type="text" id="intervalVal" value="1m" placeholder="1m">
+                    </div>
+                    <div class="form-group">
+                        <label for="botId">Bot Token</label>
+                        <input type="text" id="botId" value="719600063280:AAFhAgYxnKcOl7_yW7a0IfYBifwqZDdTkQRI" oninput="saveCfg()">
+                    </div>
+                    <div class="form-group">
+                        <label for="chatId">Chat ID</label>
+                        <input type="text" id="chatId" value="-1002700089369209" oninput="saveCfg()">
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+                <div class="section-header">
+                    <span class="section-label">Included Live RouterOS Metrics (10/10)</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-pill">📡 Host IP (<code>$host</code>)</div>
+                    <div class="metric-pill">🌐 Bengali Link Name</div>
+                    <div class="metric-pill">⏱️ Downtime Duration</div>
+                    <div class="metric-pill">📊 Uptime Duration</div>
+                    <div class="metric-pill">📶 Ping Latency (ms)</div>
+                    <div class="metric-pill">📉 Packet Loss (%)</div>
+                    <div class="metric-pill">🔄 Recovery Time</div>
+                    <div class="metric-pill">📅 Last Down Time</div>
+                    <div class="metric-pill">📏 Link Distance</div>
+                    <div class="metric-pill">🔔 Alert Counter (#)</div>
+                </div>
+
+                <button type="button" class="btn-generate" onclick="generateProScript()">⚡ Generate Pro Ping Script</button>
+            </section>
+
+            <div class="right-stack">
+                <section class="card">
+                    <div class="section-header">
+                        <span class="section-label">Live Telegram Preview</span>
+                        <div class="segmented">
+                            <button type="button" id="prevUpBtn" class="active" onclick="setPreview('up')">🟢 UP</button>
+                            <button type="button" id="prevDownBtn" onclick="setPreview('down')">🔴 DOWN</button>
+                        </div>
+                    </div>
+                    <div class="tg-preview-box">
+                        <div class="tg-bubble" id="tgPreview"></div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="output-toolbar">
+                        <span class="section-label">Generated RouterOS v7 Script</span>
+                        <div>
+                            <button type="button" class="btn-tool" id="dlBtn" onclick="downloadRsc()" disabled>⬇ .rsc</button>
+                            <button type="button" class="btn-tool" id="cpBtn" onclick="copyScript()" disabled>📋 Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="outputScript" readonly placeholder="Click 'Generate Pro Ping Script' to generate the RouterOS v7 Netwatch script..."></textarea>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let previewState = 'up';
+        let lastScript = '';
+
+        (function init() {
+            try {
+                const b = localStorage.getItem('mikrotik_nw_bot_id');
+                const c = localStorage.getItem('mikrotik_nw_chat_id');
+                if (b) document.getElementById('botId').value = b;
+                if (c) document.getElementById('chatId').value = c;
+            } catch (_) {}
+            updatePreview();
+        })();
+
+        function saveCfg() {
+            try {
+                localStorage.setItem('mikrotik_nw_bot_id', document.getElementById('botId').value.trim());
+                localStorage.setItem('mikrotik_nw_chat_id', document.getElementById('chatId').value.trim());
+            } catch (_) {}
+        }
+
+        function toBn(v) {
+            const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            return String(v).replace(/\d/g, x => d[x]);
+        }
+
+        function setPreview(s) {
+            previewState = s;
+            document.getElementById('prevUpBtn').classList.toggle('active', s === 'up');
+            document.getElementById('prevDownBtn').classList.toggle('active', s === 'down');
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const ip = document.getElementById('ipAddress').value.trim() || '192.168.13.46';
+            const ben = document.getElementById('benName').value.trim() || 'ঢাকা টু গাজীপুর অফিস';
+            const meter = document.getElementById('linkMeter').value.trim();
+            const sep = '━━━━━━━━━━━━━━━━━━';
+            const meterLine = meter ? `\n📏 লিংকের দূরত্ব: ${toBn(meter)} মিটার` : '';
+
+            if (previewState === 'up') {
+                document.getElementById('tgPreview').textContent =
+`🟢 লিংক চালু হয়েছে (Alert #2)
+
+${sep}
+
+📡 হোস্ট আইপি: ${ip}
+🌐 লিংকের নাম: ${ben}
+🟢 বর্তমান অবস্থা: লিংক সচল
+
+📶 Ping Latency: 4 ms
+📉 Packet Loss: 0%
+⏱️ মোট ডাউনটাইম: 00:05:12
+🔄 রিকভারি সময়: 12:00:15 2026-12-04
+📅 সর্বশেষ ডাউন: 11:55:03 2026-12-04${meterLine}
+
+${sep}
+🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`;
+            } else {
+                document.getElementById('tgPreview').textContent =
+`🔴 জরুরি লিংক ডাউন অ্যালার্ট (Alert #1)
+
+${sep}
+
+📡 হোস্ট আইপি: ${ip}
+🌐 লিংকের নাম: ${ben}
+🔴 বর্তমান অবস্থা: লিংক বন্ধ
+
+📉 Packet Loss: 100%
+📊 মোট আপটাইম: 02:18:40
+📅 বন্ধ হওয়ার সময়: 11:55:03 2026-12-04${meterLine}
+
+${sep}
+🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`;
+            }
+        }
+
+        function generateProScript() {
+            const ip = document.getElementById('ipAddress').value.trim();
+            const eng = document.getElementById('engName').value.trim().replace(/"/g, '\\"');
+            const ben = document.getElementById('benName').value.trim();
+            const bot = document.getElementById('botId').value.trim();
+            const chat = document.getElementById('chatId').value.trim();
+            const meter = document.getElementById('linkMeter').value.trim();
+            const interval = document.getElementById('intervalVal').value.trim() || '1m';
+
+            if (!ip || !eng || !ben || !bot || !chat) {
+                alert('Please fill in Host IP, English Name, Bengali Name, Bot Token, and Chat ID.');
+                return;
+            }
+
+            const key = ip.replace(/[^a-zA-Z0-9]/g, '');
+            const sep = '━━━━━━━━━━━━━━━━━━';
+            const meterEnc = meter ? encodeURIComponent(`\n📏 লিংকের দূরত্ব: ${toBn(meter)} মিটার`) : '';
+
+            const upMsg =
+                encodeURIComponent(`🟢 লিংক চালু হয়েছে (Alert #`) + '$AlertNo' + encodeURIComponent(`)\n\n${sep}\n\n📡 হোস্ট আইপি: `) + '$NetHost' +
+                encodeURIComponent(`\n🌐 লিংকের নাম: ${ben}\n🟢 বর্তমান অবস্থা: লিংক সচল\n\n📶 Ping Latency: `) + '$LatMs' + encodeURIComponent(` ms\n📉 Packet Loss: `) + '$LossPct' + encodeURIComponent(`%\n⏱️ মোট ডাউনটাইম: `) + '$Downtime' +
+                encodeURIComponent(`\n🔄 রিকভারি সময়: `) + '$CurTime' + encodeURIComponent(` `) + '$CurDate' +
+                encodeURIComponent(`\n📅 সর্বশেষ ডাউন: `) + '$LastDown' + meterEnc +
+                encodeURIComponent(`\n\n${sep}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`);
+
+            const downMsg =
+                encodeURIComponent(`🔴 জরুরি লিংক ডাউন অ্যালার্ট (Alert #`) + '$AlertNo' + encodeURIComponent(`)\n\n${sep}\n\n📡 হোস্ট আইপি: `) + '$NetHost' +
+                encodeURIComponent(`\n🌐 লিংকের নাম: ${ben}\n🔴 বর্তমান অবস্থা: লিংক বন্ধ\n\n📉 Packet Loss: `) + '$LossPct' + encodeURIComponent(`%\n📊 মোট আপটাইম: `) + '$UptimeDur' +
+                encodeURIComponent(`\n📅 বন্ধ হওয়ার সময়: `) + '$CurTime' + encodeURIComponent(` `) + '$CurDate' + meterEnc +
+                encodeURIComponent(`\n\n${sep}\n🤖 স্বয়ংক্রিয় নেটওয়ার্ক পর্যবেক্ষণ`);
+
+            const upScript = [
+                `:global nwDown${key}`,
+                `:global nwUp${key}`,
+                `:global nwLastDown${key}`,
+                `:global nwCnt${key}`,
+                `:local CurDate [/system clock get date]`,
+                `:local CurTime [/system clock get time]`,
+                `:local NowUp [/system resource get uptime]`,
+                `:local NetHost $host`,
+                `:local CHID "${chat}"`,
+                `:local BotID "${bot}"`,
+                `:if ([:typeof $nwCnt${key}] != "num") do={ :set nwCnt${key} 0 }`,
+                `:set nwCnt${key} ($nwCnt${key} + 1)`,
+                `:local AlertNo $nwCnt${key}`,
+                `:local Downtime "00:00:00"`,
+                `:do { :if ([:typeof $nwDown${key}] = "time") do={ :set Downtime ($NowUp - $nwDown${key}) } } on-error={}`,
+                `:set nwUp${key} $NowUp`,
+                `:local LastDown "${encodeURIComponent('নেই')}"`,
+                `:do { :if ([:typeof $nwLastDown${key}] = "str") do={ :set LastDown $nwLastDown${key} } } on-error={}`,
+                `:local LatMs 0`,
+                `:do {`,
+                `  :if ([:typeof $"rtt-avg"] = "num") do={ :set LatMs ($"rtt-avg" / 1000) } else={`,
+                `    :if ([:len $"rtt-avg"] > 0) do={ :set LatMs [:tostr $"rtt-avg"] }`,
+                `  }`,
+                `} on-error={}`,
+                `:local LossPct 0`,
+                `:do {`,
+                `  :local Recv [/ping $NetHost count=4]`,
+                `  :set LossPct (((4 - $Recv) * 100) / 4)`,
+                `} on-error={}`,
+                `:local Message "${upMsg}"`,
+                `/tool fetch url="https://api.telegram.org/bot$BotID/sendMessage?chat_id=$CHID&text=$Message" keep-result=no check-certificate=no`
+            ].join('\n');
+
+            const downScript = [
+                `:global nwDown${key}`,
+                `:global nwUp${key}`,
+                `:global nwLastDown${key}`,
+                `:global nwCnt${key}`,
+                `:local CurDate [/system clock get date]`,
+                `:local CurTime [/system clock get time]`,
+                `:local NowUp [/system resource get uptime]`,
+                `:local NetHost $host`,
+                `:local CHID "${chat}"`,
+                `:local BotID "${bot}"`,
+                `:if ([:typeof $nwCnt${key}] != "num") do={ :set nwCnt${key} 0 }`,
+                `:set nwCnt${key} ($nwCnt${key} + 1)`,
+                `:local AlertNo $nwCnt${key}`,
+                `:local UptimeDur "00:00:00"`,
+                `:do { :if ([:typeof $nwUp${key}] = "time") do={ :set UptimeDur ($NowUp - $nwUp${key}) } } on-error={}`,
+                `:set nwDown${key} $NowUp`,
+                `:set nwLastDown${key} "$CurTime%20$CurDate"`,
+                `:local LossPct 100`,
+                `:do {`,
+                `  :local Recv [/ping $NetHost count=3]`,
+                `  :set LossPct (((3 - $Recv) * 100) / 3)`,
+                `} on-error={}`,
+                `:local Message "${downMsg}"`,
+                `/tool fetch url="https://api.telegram.org/bot$BotID/sendMessage?chat_id=$CHID&text=$Message" keep-result=no check-certificate=no`
+            ].join('\n');
+
+            const initGlobals = [
+                `:global nwUp${key} [/system resource get uptime]`,
+                `:global nwDown${key} [/system resource get uptime]`,
+                `:global nwLastDown${key} "${encodeURIComponent('এখনো ডাউন হয়নি')}"`,
+                `:global nwCnt${key} 0`
+            ].join('\n');
+
+            lastScript = `${initGlobals}\n/tool netwatch\nadd host=${ip} type=icmp startup-delay=1m interval=${interval} timeout=1s comment="${eng}" up-script={\n${upScript}\n} down-script={\n${downScript}\n}`;
+            document.getElementById('outputScript').value = lastScript;
+            document.getElementById('cpBtn').disabled = false;
+            document.getElementById('dlBtn').disabled = false;
+        }
+
+        function loadExample() {
+            document.getElementById('ipAddress').value = '192.168.13.46';
+            document.getElementById('engName').value = 'DHAKA TO GAZIPUR LINK';
+            document.getElementById('benName').value = 'ঢাকা টু গাজীপুর অফিস';
+            document.getElementById('linkMeter').value = '1500';
+            updatePreview();
+            generateProScript();
+        }
+
+        function copyScript() {
+            if (!lastScript) return;
+            navigator.clipboard.writeText(lastScript).then(() => {
+                const btn = document.getElementById('cpBtn');
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => btn.textContent = '📋 Copy', 1800);
+            });
+        }
+
+        function downloadRsc() {
+            if (!lastScript) return;
+            const ip = (document.getElementById('ipAddress').value.trim() || 'netwatch').replace(/[^a-zA-Z0-9._-]/g, '_');
+            const blob = new Blob([lastScript + '\n'], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `netwatch-pro-${ip}.rsc`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
