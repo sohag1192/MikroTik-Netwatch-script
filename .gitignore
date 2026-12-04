@@ -1,0 +1,10 @@
+# Local build / release packages
+dist/
+release/
+*.zip
+*.tar.gz
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini

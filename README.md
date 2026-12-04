@@ -24,10 +24,13 @@
 
 **MikroTik Netwatch Telegram Script Generator** is a web-based tool for network engineers, ISPs, and system administrators. It generates ready-to-run MikroTik RouterOS v7 Netwatch scripts that send instant **Telegram notifications** when a monitored host goes **UP** ✅ or **DOWN** ❌.
 
-### ✨ Key Features
+### ✨ Key Features (v2.0)
 - 🇧🇩 **Full Bengali (বাংলা) & UTF-8 Support** — Solves MikroTik `/tool fetch` URL encoding issues for Unicode text.
-- ⚡ **One-Click Script Generation** — Fill in the form and get a complete RouterOS script instantly.
-- 📋 **One-Click Copy** — Copy the generated script directly to your clipboard.
+- ⚙️ **RouterOS v7 & v6 Support** — Switch between `type=icmp` (v7) and `type=simple` (v6) with customizable Interval, Timeout, and Startup Delay.
+- 💬 **Live Telegram Message Preview** — Preview both **UP** ✅ and **DOWN** ❌ Bengali Telegram messages in real time before generating.
+- 📑 **Full / Up-Only / Down-Only Tabs** — Copy the full terminal command or individual `up-script` / `down-script` blocks for Winbox GUI.
+- ⬇️ **One-Click `.rsc` Export & Copy** — Download a ready-to-import `netwatch-<ip>.rsc` file or copy directly to clipboard.
+- 💾 **Browser Auto-Save** — Automatically remembers your Bot Token and Chat ID locally in `localStorage`.
 - 🕒 **Dynamic Time & Date** — Automatically uses `$CurTime` and `$CurDate` from the router clock.
 - 📏 **Optional Link Distance** — Optionally include fiber/cable distance in meters in the alert.
 - 🔒 **No SSL Setup Needed** — Uses `check-certificate=no` so no certificate installation is required.
@@ -164,10 +167,13 @@ Yes! Run the generator once for each host IP, generate a separate script for eac
 
 **MikroTik Netwatch Telegram Script Generator** হলো নেটওয়ার্ক ইঞ্জিনিয়ার, ISP এবং সিস্টেম অ্যাডমিনদের জন্য একটি ওয়েব-ভিত্তিক টুল। এটি স্বয়ংক্রিয়ভাবে MikroTik RouterOS v7 Netwatch স্ক্রিপ্ট তৈরি করে, যা মনিটর করা হোস্ট **আপ** ✅ বা **ডাউন** ❌ হলে তাৎক্ষণিক **Telegram নোটিফিকেশন** পাঠায়।
 
-### ✨ বিশেষ সুবিধা
+### ✨ বিশেষ সুবিধা (v2.0)
 - 🇧🇩 **পূর্ণ বাংলা ও UTF-8 সাপোর্ট** — MikroTik `/tool fetch` URL এনকোডিং সমস্যার সমাধান।
-- ⚡ **এক ক্লিকে স্ক্রিপ্ট তৈরি** — ফর্ম পূরণ করুন, সাথে সাথে পূর্ণ RouterOS স্ক্রিপ্ট পান।
-- 📋 **এক ক্লিকে কপি** — ক্লিপবোর্ডে সরাসরি কপি করুন।
+- ⚙️ **RouterOS v7 ও v6 সাপোর্ট** — এক ক্লিকে `type=icmp` (v7) এবং `type=simple` (v6) পরিবর্তন ও কাস্টম Interval/Timeout/Startup Delay সেট করুন।
+- 💬 **লাইভ Telegram মেসেজ প্রিভিউ** — স্ক্রিপ্ট জেনারেট করার আগেই **UP** ✅ এবং **DOWN** ❌ বাংলা অ্যালার্ট কেমন দেখাবে তা লাইভ দেখুন।
+- 📑 **Full / Up-Only / Down-Only ট্যাব** — সম্পূর্ণ টার্মিনাল স্ক্রিপ্ট বা Winbox GUI-এর জন্য আলাদা `up-script` / `down-script` কপি করুন।
+- ⬇️ **`.rsc` ফাইল ডাউনলোড ও কপি** — সরাসরি ইম্পোর্ট করার জন্য `.rsc` ফাইল ডাউনলোড বা ক্লিপবোর্ডে কপি করুন।
+- 💾 **ব্রাউজার অটো-সেভ** — আপনার Bot Token ও Chat ID ব্রাউজারে স্বয়ংক্রিয়ভাবে সেভ থাকে।
 - 🕒 **ডায়নামিক সময় ও তারিখ** — রাউটার ক্লক থেকে `$CurTime` ও `$CurDate` স্বয়ংক্রিয়ভাবে যুক্ত হয়।
 - 📏 **অপশনাল লিঙ্ক দূরত্ব** — ফাইবার/ক্যাবলের মিটার তথ্য অ্যালার্টে যোগ করুন।
 - 🔒 **SSL সেটআপ লাগবে না** — `check-certificate=no` ব্যবহার করা হয়।

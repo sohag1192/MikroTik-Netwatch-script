@@ -1,0 +1,72 @@
+name: Auto Package & Release
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - '.github/workflows/static.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional release tag (e.g. v2.0.1). Leave empty for auto-versioning.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine release version
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ github.event.inputs.version }}" ]]; then
+            TAG="${{ github.event.inputs.version }}"
+            [[ "$TAG" != v* ]] && TAG="v${TAG}"
+          else
+            BASE_VER="2.0"
+            if [[ -f VERSION ]]; then
+              BASE_VER=$(tr -d '[:space:]' < VERSION)
+              BASE_VER="${BASE_VER#v}"
+            fi
+            TAG="v${BASE_VER}.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "pkg_name=MikroTik-Netwatch-script-${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Build release packages
+        run: |
+          PKG_DIR="dist/${{ steps.meta.outputs.pkg_name }}"
+          mkdir -p "${PKG_DIR}"
+          cp index.html README.md SECURITY.md robots.txt sitemap.xml upload.bat "${PKG_DIR}/"
+          [ -f VERSION ] && cp VERSION "${PKG_DIR}/"
+          [ -f LICENSE ] && cp LICENSE "${PKG_DIR}/"
+
+          cd dist
+          zip -r "${{ steps.meta.outputs.pkg_name }}.zip" "${{ steps.meta.outputs.pkg_name }}"
+          tar -czf "${{ steps.meta.outputs.pkg_name }}.tar.gz" "${{ steps.meta.outputs.pkg_name }}"
+          ls -lh "${{ steps.meta.outputs.pkg_name }}.zip" "${{ steps.meta.outputs.pkg_name }}.tar.gz"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "MikroTik Netwatch Script Generator ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            dist/${{ steps.meta.outputs.pkg_name }}.zip
+            dist/${{ steps.meta.outputs.pkg_name }}.tar.gz
