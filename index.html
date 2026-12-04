@@ -890,7 +890,7 @@
             const meterLine = linkMeter ? `\n📏 লিঙ্ক দূরত্ব: ${linkMeter} মিটার` : '';
             if (previewState === 'up') {
                 document.getElementById('tgPreviewText').textContent =
-                    `হোস্ট: ${ip}\nঅবস্থা: ✅ লিংক আপ\n\n${benName}\n\nসময়: ${curTime} ${curDateClassic}${meterLine}`;
+                    `হোস্ট: ${ip}\nঅবস্থা: ✅ লিংক আপ\n\n${benName}\n\nসময়: ${curTime} ${curDateClassic}\n\n📌 দ্রষ্টব্য: সংযোগ পুনরায় চালু হয়েছে, নেটওয়ার্ক এখন স্বাভাবিক।${meterLine}`;
             } else {
                 document.getElementById('tgPreviewText').textContent =
                     `হোস্ট: ${ip}\nঅবস্থা: ❌ লিংক ডাউন\n\n${benName}\n\nসময়: ${curTime} ${curDateClassic}\n\n📌 দ্রষ্টব্য: ১ থেকে ৫ মিনিট এসএমএস আসছে না, তারপর লিংকটি ডাউন হয়ে গেছে।${meterLine}`;
@@ -996,7 +996,7 @@
                 hostStatusUp = '%E2%9C%85%20%E0%A6%B2%E0%A6%BF%E0%A6%82%E0%A6%95%20%E0%A6%86%E0%A6%AA%0A%0A' + encBenName;
                 hostStatusDown = '%E2%9D%8C%20%E0%A6%B2%E0%A6%BF%E0%A6%82%E0%A6%95%20%E0%A6%A1%E0%A6%BE%E0%A6%89%E0%A6%A8%0A%0A' + encBenName;
 
-                msgUp = '%E0%A6%B9%E0%A7%8B%E0%A6%B8%E0%A7%8D%E0%A6%9F:%20$NetHost%0A%E0%A6%85%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE:%20$HostStatus%0A%0A%E0%A6%B8%E0%A6%AE%E0%A6%AF%E0%A6%BC:%20$CurTime%20$CurDate' + meterSuffix;
+                msgUp = '%E0%A6%B9%E0%A7%8B%E0%A6%B8%E0%A7%8D%E0%A6%9F:%20$NetHost%0A%E0%A6%85%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE:%20$HostStatus%0A%0A%E0%A6%B8%E0%A6%AE%E0%A6%AF%E0%A6%BC:%20$CurTime%20$CurDate' + encodeURIComponent('\n\n📌 দ্রষ্টব্য: সংযোগ পুনরায় চালু হয়েছে, নেটওয়ার্ক এখন স্বাভাবিক।') + meterSuffix;
                 msgDown = '%E0%A6%B9%E0%A7%8B%E0%A6%B8%E0%A7%8D%E0%A6%9F:%20$NetHost%0A%E0%A6%85%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE:%20$HostStatus%0A%0A%E0%A6%B8%E0%A6%AE%E0%A6%AF%E0%A6%BC:%20$CurTime%20$CurDate%0A%0A%F0%9F%93%8C%20%E0%A6%A6%E0%A7%8D%E0%A6%B0%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A6%AC%E0%A7%8D%E0%A6%AF:%20%E0%A7%A7%20%E0%A6%A5%E0%A7%87%E0%A6%95%E0%A7%87%20%E0%A7%AB%20%E0%A6%AE%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%9F%20%E0%A6%8F%E0%A6%B8%E0%A6%8F%E0%A6%AE%E0%A6%8F%E0%A6%B8%20%E0%A6%86%E0%A6%B8%E0%A6%9B%E0%A7%87%20%E0%A6%A8%E0%A6%BE,%20%E0%A6%A4%E0%A6%BE%E0%A6%B0%E0%A6%AA%E0%A6%B0%20%E0%A6%B2%E0%A6%BF%E0%A6%99%E0%A7%8D%E0%A6%95%E0%A6%9F%E0%A6%BF%20%E0%A6%A1%E0%A6%BE%E0%A6%89%E0%A6%A8%20%E0%A6%B9%E0%A6%AF%E0%A6%BC%E0%A7%87%20%E0%A6%97%E0%A7%87%E0%A6%9B%E0%A7%87%E0%A7%A4' + meterSuffix;
             }
 
